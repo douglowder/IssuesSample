@@ -15,10 +15,8 @@ const DISPLAY_NAME = 'CATEGORY LIST';
 
 export default function FlatListofFlatListScreen() {
   const genreRef = useRef<FlatList<any>>(null);
-  const listRefs = useRef<FlatList<any>[]>([]);
 
   const [focusedRowIndex, setFocusedRowIndex] = useState<number>(0);
-
   const [screenFocused, setScreenFocused] = useState(false);
 
   useFocusEffect(
@@ -30,37 +28,21 @@ export default function FlatListofFlatListScreen() {
     }, []),
   );
 
-  const scrollToFocusedItem = useCallback(
-    (rowIndex: number, columnIndex: number) => {
-      setFocusedRowIndex(rowIndex);
-      genreRef.current?.scrollToIndex({
-        index: rowIndex,
-        animated: false,
-        viewPosition: 0.5,
-      });
-      const listRef = listRefs.current[rowIndex];
-      if (listRef) {
-        listRef.scrollToIndex({
-          index: columnIndex,
-          animated: false,
-          viewPosition: 0.5,
-        });
-      }
-    },
-    [],
-  );
+  const handleFocus = (index: number, rowIndex: number) => {
+    console.log('focused index: ', index, 'row index: ', rowIndex);
+    setFocusedRowIndex(rowIndex);
+  };
 
   const renderItem = useCallback(
     ({ item, index }: { item: CategoryData; index: number }) => (
       <CategoryList
-        listRefs={listRefs}
         item={item}
         rowIndex={index}
-        scrollToFocusedItem={scrollToFocusedItem}
-        focusedRowIndex={focusedRowIndex}
+        focusHandler={handleFocus}
+        isRowFocused={focusedRowIndex === index}
       />
     ),
-    [scrollToFocusedItem, focusedRowIndex],
+    [focusedRowIndex],
   );
 
   if (!screenFocused) {
@@ -70,13 +52,7 @@ export default function FlatListofFlatListScreen() {
   return (
     <View style={styles.container}>
       {Data && Data?.length > 0 ? (
-        <TVFocusGuideView
-          trapFocusLeft
-          trapFocusRight
-          trapFocusUp
-          trapFocusDown
-          autoFocus
-        >
+        <TVFocusGuideView>
           <FlatList
             ref={genreRef}
             data={Data}

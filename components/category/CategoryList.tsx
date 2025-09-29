@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -11,72 +11,52 @@ import { Content, CategoryData } from '@/components/category/data';
 import CategoryCard from './CategoryCard';
 
 interface CategoryListProps {
-  listRefs: React.RefObject<FlatList<any>[]>;
   item: CategoryData;
   rowIndex: number;
-  scrollToFocusedItem: (rowIndex: number, columnIndex: number) => void;
-  focusedRowIndex: number;
+  focusHandler: (index: number, rowIndex: number) => void;
+  isRowFocused: boolean;
 }
 
-export const CategoryList: React.FC<CategoryListProps> = React.memo(
-  ({
-    listRefs,
-    item,
-    rowIndex,
-    scrollToFocusedItem,
-    focusedRowIndex,
-  }: CategoryListProps) => {
-    const renderCard = useCallback(
-      ({ item, index }: { item: Content; index: number }) => (
-        <CategoryCard
-          rowIndex={rowIndex}
-          data={item}
-          index={index}
-          scrollToFocusedItem={scrollToFocusedItem}
-        />
-      ),
-      [rowIndex, scrollToFocusedItem],
-    );
+export const CategoryList: React.FC<CategoryListProps> = ({
+  item,
+  rowIndex,
+  focusHandler,
+  isRowFocused,
+}: CategoryListProps) => {
+  const renderCard = ({ item, index }: { item: Content; index: number }) => (
+    <CategoryCard
+      rowIndex={rowIndex}
+      data={item}
+      index={index}
+      focusHandler={(index) => focusHandler(index, rowIndex)}
+    />
+  );
 
-    const isRowFocused = focusedRowIndex === rowIndex;
-
-    return (
-      <TVFocusGuideView
-        autoFocus
-        style={isRowFocused ? styles.focusedRow : styles.row}
-      >
-        <Text style={styles.rowTitle}>{item.categoryTitle}</Text>
-        <FlatList
-          ref={(ref) => {
-            if (ref) listRefs.current[rowIndex] = ref;
-          }}
-          data={item.list}
-          keyExtractor={(_, idx) => `card-${rowIndex}-${idx}`}
-          horizontal
-          renderItem={renderCard}
-          contentContainerStyle={{
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-          showsHorizontalScrollIndicator={false}
-          initialNumToRender={5}
-          maxToRenderPerBatch={10}
-          windowSize={5}
-          ListHeaderComponent={<View style={{ width: 100 }} />}
-          ListFooterComponent={<View style={{ width: 60 }} />}
-        />
-      </TVFocusGuideView>
-    );
-  },
-  (prevProps, nextProps) => {
-    return (
-      prevProps.item.id === nextProps.item.id &&
-      prevProps.focusedRowIndex === nextProps.focusedRowIndex &&
-      prevProps.rowIndex === nextProps.rowIndex &&
-      prevProps.item.list.length === nextProps.item.list.length
-    );
-  },
-);
+  return (
+    <TVFocusGuideView
+      autoFocus
+      style={isRowFocused ? styles.focusedRow : styles.row}
+    >
+      <Text style={styles.rowTitle}>{item.categoryTitle}</Text>
+      <FlatList
+        data={item.list}
+        keyExtractor={(_, idx) => `card-${rowIndex}-${idx}`}
+        horizontal
+        renderItem={renderCard}
+        contentContainerStyle={{
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+        showsHorizontalScrollIndicator={false}
+        initialNumToRender={5}
+        maxToRenderPerBatch={10}
+        windowSize={5}
+        ListHeaderComponent={<View style={{ width: 100 }} />}
+        ListFooterComponent={<View style={{ width: 60 }} />}
+      />
+    </TVFocusGuideView>
+  );
+};
 
 CategoryList.displayName = 'CategoryList';
 
